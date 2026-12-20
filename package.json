@@ -1,0 +1,11 @@
+{
+  "name": "hitori",
+  "private": true,
+  "description": "Type in a Hitori puzzle, 5 to 12 squares a side, and see which squares to shade, or try a random one.",
+  "scripts": {
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "playset": "^1.1.0"
+  }
+}

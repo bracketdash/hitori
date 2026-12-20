@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hitori Solver</title>
+    <meta name="description" content="Type in a Hitori puzzle, 5 to 12 squares a side, and see which squares to shade, or try a random one." />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playset@1/playset.css" />
+    <link rel="stylesheet" href="styles.css" />
+    <script>try { document.documentElement.dataset.psTheme = localStorage.getItem("ps-theme") || "auto"; } catch (e) { document.documentElement.dataset.psTheme = "auto"; }</script>
+    <meta name="theme-color" content="#28343f" />
+  </head>
+  <body>
+    <main class="ps-app">
+      <header class="ps-header">
+        <h1>Hitori Solver</h1>
+        <div class="ps-header__tools">
+          <ps-help>
+            <h2>How to play Hitori</h2>
+            <p>Hitori is a Japanese puzzle where you start with a full board and take numbers away. Its name means "alone": by the end, each number stands alone in its row and column.</p>
+            <h3>The board</h3>
+            <p>The board is a square grid, usually 5 to 12 squares a side, with a number in every square. Many numbers repeat.</p>
+            <h3>The rules</h3>
+            <p>Shade some squares to cross out their numbers, so that:</p>
+            <ul>
+              <li>No number shows more than once in any row or column, counting only the unshaded squares.</li>
+              <li>No two shaded squares touch by a side. Touching at a corner is fine.</li>
+              <li>All the unshaded squares stay joined into one area, side to side.</li>
+            </ul>
+            <p>You only shade a square to get rid of a repeat. A good puzzle has exactly one answer.</p>
+            <h3>Tips</h3>
+            <ul>
+              <li>In a run of three like 3 3 3, the middle one stays and both ends get shaded, since two touching squares can't both be shaded.</li>
+              <li>When a number sits between two of the same, like 4 2 4, the middle square stays unshaded: one of the 4s will be shaded beside it.</li>
+              <li>Every square next to a shaded one is unshaded. Once you know a square stays, shade the repeats of its number in its row and column.</li>
+            </ul>
+          </ps-help>
+          <ps-theme-toggle></ps-theme-toggle>
+        </div>
+      </header>
+      <div class="ps-container ps-panes">
+        <div class="ps-pane">
+          <p class="ps-lead">Fill in the numbers, and see which squares to shade.</p>
+          <div class="board" id="board" aria-label="Hitori board"></div>
+          <div class="ps-status-bar" id="bar"></div>
+          <p class="ps-sr-only" id="said" aria-live="polite"></p>
+          <p class="ps-hint note" id="note" hidden></p>
+        </div>
+        <div class="ps-pane ps-pane--middle">
+          <div class="ps-keys pad" id="pad" aria-label="Numbers"></div>
+          <p class="ps-hint panel-hint">Tap a square, then each number in turn, row by row.</p>
+          <button type="button" class="ps-btn--primary ps-btn--block" id="solve">Solve</button>
+          <p class="ps-hint legend">Or fill in a <button type="button" class="ps-btn--link" id="random">random puzzle</button>.</p>
+          <div class="ps-segmented ps-segmented--block sizes" id="sizes" role="radiogroup" aria-label="Board size">
+            <button type="button" role="radio" data-size="5">5</button>
+            <button type="button" role="radio" data-size="6">6</button>
+            <button type="button" role="radio" data-size="7">7</button>
+            <button type="button" role="radio" data-size="8">8</button>
+            <button type="button" role="radio" data-size="9">9</button>
+            <button type="button" role="radio" data-size="10">10</button>
+            <button type="button" role="radio" data-size="12">12</button>
+          </div>
+          <div class="tools">
+            <button type="button" id="undo">Undo</button>
+            <button type="button" id="clear">Clear</button>
+          </div>
+        </div>
+      </div>
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/playset@1/playset.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/playset@1/plugins/utils/playset-utils.js"></script>
+    <script src="solver.js"></script>
+    <script src="puzzles.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
