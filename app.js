@@ -242,6 +242,8 @@
         // Wait to see if a second digit follows.
         pendingOne = selected;
         put(selected, 1);
+        draw();
+        focusSelected();
         return;
       }
       enter(d);

@@ -41,13 +41,13 @@
       <div class="ps-container ps-panes">
         <div class="ps-pane">
           <p class="ps-lead">Fill in the numbers, and see which squares to shade.</p>
-          <div class="board" id="board" aria-label="Hitori board"></div>
+          <div class="board" id="board" role="group" aria-label="Hitori board"></div>
           <div class="ps-status-bar" id="bar"></div>
           <p class="ps-sr-only" id="said" aria-live="polite"></p>
           <p class="ps-hint note" id="note" hidden></p>
         </div>
         <div class="ps-pane ps-pane--middle">
-          <div class="ps-keys pad" id="pad" aria-label="Numbers"></div>
+          <div class="ps-keys pad" id="pad" role="group" aria-label="Numbers"></div>
           <p class="ps-hint panel-hint">Tap a square, then each number in turn, row by row.</p>
           <button type="button" class="ps-btn--primary ps-btn--block" id="solve">Solve</button>
           <p class="ps-hint legend">Or fill in a <button type="button" class="ps-btn--link" id="random">random puzzle</button>.</p>
