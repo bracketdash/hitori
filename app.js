@@ -18,7 +18,9 @@
   function normalize(s) {
     const n = s && S.SIZES.includes(s.size) ? s.size : 8;
     const ok = s && Array.isArray(s.cells) && s.cells.length === n * n && s.cells.every((v) => Number.isInteger(v) && v >= 0 && v <= n);
-    return { size: n, cells: ok ? s.cells.slice() : new Array(n * n).fill(0), solved: !!(ok && s.solved) };
+    // The squares shaded a step at a time so far, or null when the answer isn't being shown that way.
+    const shown = ok && Array.isArray(s.shown) && s.shown.every((i) => Number.isInteger(i) && i >= 0 && i < n * n) ? s.shown.slice() : null;
+    return { size: n, cells: ok ? s.cells.slice() : new Array(n * n).fill(0), solved: !!(ok && s.solved), shown };
   }
 
   let state = normalize(null);
@@ -41,7 +43,7 @@
 
   function change(next) {
     history.push(state);
-    state = normalize({ ...next, solved: false });
+    state = normalize({ ...next, solved: false, shown: null });
     if (selected >= state.cells.length) selected = 0;
     forget();
     update();
@@ -49,6 +51,7 @@
 
   function forget() {
     answer = null;
+    latest = null;
     pending++;
     show("");
   }
@@ -103,18 +106,19 @@
     build();
     const n = state.size;
     squares.forEach((el, i) => {
-      const v = state.cells[i], shaded = !!answer && answer[i] === 1;
+      const v = state.cells[i], shaded = !!answer && (state.shown ? state.shown.includes(i) : answer[i] === 1);
       el.firstChild.textContent = v || "";
       el.classList.toggle("is-selected", i === selected);
       el.classList.toggle("is-shaded", shaded);
-      el.classList.toggle("is-kept", !!answer && !shaded);
+      el.classList.toggle("is-new", i === latest);
       el.tabIndex = i === selected ? 0 : -1;
       const r = Math.floor(i / n) + 1, c = (i % n) + 1;
-      el.setAttribute("aria-label", `Row ${r}, column ${c}: ${v || "empty"}${answer ? (shaded ? ", shade it" : ", keep it") : ""}`);
+      el.setAttribute("aria-label", `Row ${r}, column ${c}: ${v || "empty"}${shaded ? ", shade it" : answer && !state.shown ? ", keep it" : ""}`);
     });
     $("undo").disabled = !history.canUndo();
     $("clear").disabled = state.cells.every((v) => !v);
     $("solve").disabled = state.cells.every((v) => !v);
+    $("step").disabled = $("solve").disabled || (!!answer && !state.shown); // all of it is up already
   }
 
   function update() {
@@ -130,22 +134,51 @@
     bar.className = "ps-status-bar" + (how ? " " + how : "");
     note.hidden = !words;
     note.textContent = words || "";
-    said.textContent = how === "is-done" ? `Solved. ${words || ""}`.trim() : how === "is-error" ? words || "No shading fits this board." : "";
+    said.textContent = how === "is-done" ? `Solved. ${words || ""}`.trim() : how === "is-error" ? words || "No shading fits this board." : words || "";
   }
 
-  function solve() {
+  let several = false; // whether the answer found is one of several
+  let latest = null;   // what the last step showed, to point it out
+
+  /** Show the next step of the answer and how it's known, or after a reload, just the steps shown before. */
+  function takeStep(resume) {
+    const n = state.size;
+    state.shown = state.shown || [];
+    latest = null;
+    let words = "";
+    const s = resume ? null : S.next(n, state.cells, state.shown, answer);
+    if (s) {
+      state.shown.push(s.i);
+      latest = s.i;
+      words = `Shade the ${state.cells[s.i]} at row ${Math.floor(s.i / n) + 1}, column ${(s.i % n) + 1}. ${s.why || "This one is harder to see."}`;
+      if (several) words += " (This puzzle has more than one answer. These steps lead to one of them.)";
+    }
+    if (!S.next(n, state.cells, state.shown, answer)) {
+      state.shown = null;
+      state.solved = true;
+      show("is-done", words);
+    } else show("", words);
+    update();
+  }
+
+  /** Find the answer and show it all, or with `step`, only its next step ("resume" shows the steps shown before). */
+  function solve(step = false) {
+    if (step && answer && state.shown) { takeStep(); return; }
+    if (!step) state.shown = null;
+    latest = null;
     const mine = ++pending;
     show("is-busy");
     setTimeout(() => {
       if (mine !== pending) return;
       const { size, cells } = state;
       const empty = cells.filter((v) => !v).length;
+      let found = [];
       answer = null;
       state.solved = false;
       if (empty) {
         show("is-error", empty === 1 ? "One square is still empty." : `${empty} squares are still empty.`);
       } else {
-        const found = S.solveAll(size, cells, 2, MAX_MS);
+        found = S.solveAll(size, cells, 2, MAX_MS);
         answer = found[0] || null;
         state.solved = !!answer && !found.gaveUp;
         if (!answer && found.gaveUp) show("is-error", "This one was taking too long, so it stopped. Check the numbers.");
@@ -153,6 +186,12 @@
         else if (found.length > 1) show("is-done", "This puzzle has more than one answer. Here's one.");
         else if (found.gaveUp) show("is-done", "Here's one answer. It ran out of time to check for a second.");
         else show("is-done");
+      }
+      if (step && answer) {
+        several = found.length > 1;
+        state.solved = false;
+        takeStep(step === "resume");
+        return;
       }
       update();
     }, 30);
@@ -176,7 +215,8 @@
     else enter(+k.dataset.n);
   });
 
-  $("solve").addEventListener("click", solve);
+  $("solve").addEventListener("click", () => solve());
+  $("step").addEventListener("click", () => solve(true));
 
   sizesEl.addEventListener("click", (e) => {
     const b = e.target.closest("[data-size]");
@@ -194,7 +234,7 @@
 
   $("undo").addEventListener("click", () => {
     if (!history.canUndo()) return;
-    state = normalize({ ...history.undo(), solved: false });
+    state = normalize({ ...history.undo(), solved: false, shown: null });
     if (selected >= state.cells.length) selected = 0;
     pendingOne = -1;
     forget();
@@ -262,4 +302,5 @@
   load();
   draw();
   if (state.solved) solve();
+  else if (state.shown) solve("resume");
 })();

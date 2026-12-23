@@ -61,6 +61,38 @@
     return joined(n, (i) => !shade[i], near);
   }
 
+  /** Spread what's known. False if a rule is broken. */
+  function spreadAll(n, near, tw, g) {
+    const N = n * n;
+    for (let changed = true; changed;) {
+      changed = false;
+      for (let i = 0; i < N; i++) {
+        if (g[i] === SHADED) {
+          for (const j of near[i]) {
+            if (g[j] === SHADED) return false;
+            if (g[j] === UNKNOWN) { g[j] = WHITE; changed = true; }
+          }
+          if (tw[i].every((j) => g[j] === SHADED)) return false;
+        } else if (g[i] === WHITE) {
+          for (const j of tw[i]) {
+            if (g[j] === WHITE) return false;
+            if (g[j] === UNKNOWN) { g[j] = SHADED; changed = true; }
+          }
+        } else if (!tw[i].length || tw[i].every((j) => g[j] === SHADED)) {
+          g[i] = WHITE; changed = true;
+        }
+      }
+      if (changed) continue;
+      if (!joined(n, (i) => g[i] !== SHADED, near)) return false;
+      // A square whose shading would cut the rest in two must be white.
+      for (let i = 0; i < N; i++) {
+        if (g[i] !== UNKNOWN) continue;
+        if (!joined(n, (j) => j !== i && g[j] !== SHADED, near)) { g[i] = WHITE; changed = true; }
+      }
+    }
+    return true;
+  }
+
   /**
    * Up to `limit` answers, as a list with a `gaveUp` flag. Each square is
    * shaded, white or not known yet. What's settled spreads: a shaded square's
@@ -77,37 +109,7 @@
     if (cells.length !== N || cells.some((v) => !(v >= 1))) return answers;
     const near = neighbors(n), tw = twins(n, cells);
 
-    /** Spread what's known. False if a rule is broken. */
-    function spread(g) {
-      for (let changed = true; changed;) {
-        changed = false;
-        for (let i = 0; i < N; i++) {
-          if (g[i] === SHADED) {
-            for (const j of near[i]) {
-              if (g[j] === SHADED) return false;
-              if (g[j] === UNKNOWN) { g[j] = WHITE; changed = true; }
-            }
-            if (tw[i].every((j) => g[j] === SHADED)) return false;
-          } else if (g[i] === WHITE) {
-            for (const j of tw[i]) {
-              if (g[j] === WHITE) return false;
-              if (g[j] === UNKNOWN) { g[j] = SHADED; changed = true; }
-            }
-          } else if (!tw[i].length || tw[i].every((j) => g[j] === SHADED)) {
-            g[i] = WHITE; changed = true;
-          }
-        }
-        if (changed) continue;
-        if (!joined(n, (i) => g[i] !== SHADED, near)) return false;
-        // A square whose shading would cut the rest in two must be white.
-        for (let i = 0; i < N; i++) {
-          if (g[i] !== UNKNOWN) continue;
-          if (!joined(n, (j) => j !== i && g[j] !== SHADED, near)) { g[i] = WHITE; changed = true; }
-        }
-      }
-      return true;
-    }
-
+    const spread = (g) => spreadAll(n, near, tw, g);
     const until = Date.now() + maxMs;
     let nodes = 0;
     (function go(g) {
@@ -148,6 +150,47 @@
     return solveAll(n, cells, 1)[0] || null;
   }
 
+  /**
+   * The next square to shade, for someone solving a step at a time: { i, why },
+   * or null when all are shown. `shown` lists the squares already shaded and
+   * `answer` is the shading. It picks one the rules settle from there, the
+   * soonest found first, and `why` says how; if there's none, the first one
+   * left, and `why` is empty.
+   */
+  function next(n, cells, shown, answer) {
+    const N = n * n, near = neighbors(n), tw = twins(n, cells);
+    const g = new Uint8Array(N);
+    for (const i of shown) g[i] = SHADED;
+    for (let changed = true; changed;) {
+      changed = false;
+      const stays = (i) => { g[i] = WHITE; changed = true; };
+      for (let i = 0; i < N; i++) {
+        if (g[i] !== UNKNOWN) continue;
+        if (near[i].some((j) => g[j] === SHADED) || tw[i].every((j) => g[j] === SHADED)) stays(i);
+      }
+      for (let i = 0; i < N; i++) {
+        if (g[i] !== WHITE) continue;
+        const j = tw[i].find((k) => g[k] === UNKNOWN);
+        if (j !== undefined) return { i: j, why: `The ${cells[i]} at row ${Math.floor(i / n) + 1}, column ${(i % n) + 1} has to stay, so this one goes.` };
+      }
+      if (changed) continue;
+      for (let i = 0; i < N && !changed; i++) {
+        if (g[i] === UNKNOWN && !joined(n, (j) => j !== i && g[j] !== SHADED, near)) stays(i);
+      }
+      // Suppose it's one way: if that soon breaks a rule, it's the other.
+      for (let i = 0; i < N && !changed; i++) {
+        if (g[i] !== UNKNOWN) continue;
+        const a = g.slice(), b = g.slice();
+        a[i] = WHITE;
+        if (!spreadAll(n, near, tw, a)) return { i, why: "Leaving it in soon breaks a rule." };
+        b[i] = SHADED;
+        if (!spreadAll(n, near, tw, b)) stays(i);
+      }
+    }
+    const i = answer.findIndex((v, k) => v && !shown.includes(k));
+    return i < 0 ? null : { i, why: "" };
+  }
+
   /** Puzzles as text: the numbers row by row, split by spaces. */
   function parse(text) {
     const cells = text.trim().split(/\s+/).map(Number);
@@ -156,7 +199,7 @@
 
   const write = (p) => p.cells.join(" ");
 
-  const api = { SIZES, neighbors, twins, joined, check, solveAll, solve, parse, write };
+  const api = { SIZES, neighbors, twins, joined, check, solveAll, solve, next, parse, write };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.HitoriSolver = api;
 })(typeof window !== "undefined" ? window : this);

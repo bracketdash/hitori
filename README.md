@@ -6,7 +6,8 @@ Hitori is a board full of numbers. Shade some squares so that no number shows tw
 2. Pick the board size: 5 to 10, or 12, squares a side.
 3. Fill in the numbers: tap a square, then its number on the pad (or type it), and the next square is picked for you. On boards of 10 and 12, type 1 then 0, 1 or 2 for the two-digit numbers, or tap them on the pad. Arrow keys move, and the × key or Backspace empties a square.
 4. Tap Solve. The squares to shade turn the accent color. If a square is still empty, it says how many. If no shading works, the bar turns red. If more than one does, it shows one and says so.
-5. Or fill in a random puzzle, one with exactly one answer.
+5. Or tap *Shade one square* for just the next one: a square that can be worked out from those shaded so far, and how.
+6. Or fill in a random puzzle, one with exactly one answer.
 
 Undo goes back a step, Clear empties the board, and the puzzle is saved in your browser.
 
@@ -18,8 +19,10 @@ The solver keeps each square as shaded, unshaded or not known yet, and spreads w
 
 The random puzzles (12 of each size, in `puzzles.js`) were made by picking squares to shade (none touching, the rest joined), filling the others from a shuffled Latin square so nothing repeats, and giving each shaded square the number of an unshaded square in its row or column; any with more than one answer were thrown away.
 
+Showing one step at a time uses plainer rules than the solver, the kind you'd use by hand, and picks the first step they settle. When they settle nothing, it takes the likeliest place to look from the full answer and says that one is harder to see.
+
 ## Built with
 
 [Playset](https://bracketdash.github.io/playset/) draws the page: its stylesheet, the number pad, the status bar, the help window and the light / dark / system switch. Its utils plugin saves the board with its Undo steps, finds the squares beside each one, moves between squares with the arrow keys and picks a random puzzle different from the last. All of it loads from jsDelivr, so the folder is just the page, `app.js` (the page's code), `solver.js` (the rules and the solver), `puzzles.js` (the random puzzles) and `styles.css`. Open `index.html` straight from disk, or see it live.
 
-Tests: `npm install`, then `npm test`. `tests/solver.test.js` checks the rules, the solver against a plain search of every shading of 3 × 3, 4 × 4 and 5 × 5 boards (every answer and only those, on 480 boards with none, one or many answers), that each puzzle in `puzzles.js` has exactly one answer, and that hard 12 × 12 boards stay fast.
+Tests: `npm install`, then `npm test`. `tests/solver.test.js` checks the rules, the solver against a plain search of every shading of 3 × 3, 4 × 4 and 5 × 5 boards (every answer and only those, on 480 boards with none, one or many answers), that each puzzle in `puzzles.js` has exactly one answer, and that hard 12 × 12 boards stay fast. It also shows every puzzle a step at a time to the end, and checks that a step which gives a reason holds in every answer that fits what's shown, on puzzles with several answers.
