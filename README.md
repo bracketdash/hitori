@@ -9,7 +9,7 @@ Hitori is a board full of numbers. Shade some squares so that no number shows tw
 5. Or tap *Shade one square* for just the next one: a square that can be worked out from those shaded so far, and how.
 6. Or fill in a random puzzle, one with exactly one answer.
 
-Undo goes back a step, Clear empties the board, and the puzzle is saved in your browser.
+Undo goes back a step, whether that was Solve, one more square shown or a change to the puzzle, Clear empties the board, and the puzzle is saved in your browser.
 
 ## How it works
 
