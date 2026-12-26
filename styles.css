@@ -1,4 +1,4 @@
-/* Hitori Solver: only what's particular to this app.
+/* Hitori: only what's particular to this app.
    The frame and colors come from Playset (playset.css). */
 
 .board {
@@ -75,43 +75,45 @@
   min-height: 2lh;
 }
 
-/* Solve, a step at a time, and Auto, side by side. */
-.go {
-  display: grid;
-  gap: var(--ps-space-2);
-  grid-template-columns: 1fr auto 1fr;
-}
-
-.go > button {
-  padding-inline: 8px;
-  white-space: nowrap;
-}
-
-.pad {
-  margin: var(--ps-space-4) auto var(--ps-space-2);
-}
-
 .pad .ps-key svg {
   display: block;
   margin: 0 auto;
 }
 
-.panel-hint {
-  margin: 0 0 var(--ps-space-3);
-  text-align: center;
+/* ---------- playing ---------- */
+
+/* Your shading in ink, the solver's in the accent. A circle says a square stays. */
+.sq.is-shaded:not(.is-found) { background: var(--ps-ink); color: var(--ps-surface); }
+.sq.is-kept span { border-radius: 50%; box-shadow: 0 0 0 1.5px var(--ps-muted); height: 82cqh; line-height: 82cqh; text-align: center; width: 82cqh; }
+.sq.is-shaded.is-error { background: var(--ps-danger); color: #fff; }
+.sq.is-shaded:not(.is-found).is-selected { box-shadow: inset 0 0 0 2px var(--ps-accent); }
+
+/* The second pane: what a tap does, the pad, the moves, then the hints. */
+.panel-hint { margin: var(--ps-space-3) 0; text-align: center; }
+.pad { margin: 0 auto var(--ps-space-3); }
+.pad .ps-key svg { display: block; margin: 0 auto; }
+.moves { margin: 0 0 var(--ps-space-3); }
+
+.go {
+  display: flex;
+  gap: var(--ps-space-2);
+  margin-bottom: var(--ps-space-4);
 }
 
-.legend {
-  margin: var(--ps-space-3) 0;
-  text-align: center;
+.go > button {
+  flex: 1 1 auto;
+  padding-inline: 8px;
+  white-space: nowrap;
 }
+
+.sizes { margin-top: var(--ps-space-3); }
+.ps-pane .ps-options { margin-top: var(--ps-space-3); }
+
+/* These set a display of their own, which would beat the hidden attribute. */
+[data-for][hidden], .go > button[hidden], .sums[hidden] { display: none; }
 
 @media (min-width: 960px) {
-  .ps-pane > .pad { margin-top: 0; }
-}
-
-.sizes + .ps-options {
-  margin-top: var(--ps-space-3);
+  .panel-hint { margin-top: 0; }
 }
 
 @media (max-width: 350px) {

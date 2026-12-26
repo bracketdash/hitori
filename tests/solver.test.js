@@ -1,4 +1,4 @@
-// Hitori Solver checks. Run with: npm test, or node tests/solver.test.js
+// Hitori checks. Run with: npm test, or node tests/solver.test.js
 // The solver is checked against a plain search written here from scratch: try
 // every shading of the squares that could be shaded, and keep the ones that
 // keep the rules, checked here in their own plain way.

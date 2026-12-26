@@ -1,7 +1,7 @@
 {
   "name": "hitori",
   "private": true,
-  "description": "Type in a Hitori puzzle, 5 to 12 squares a side, and see which squares to shade, or try a random one.",
+  "description": "Play Hitori, 5 to 12 squares a side, with or without hints, or put in a puzzle to see which squares to shade.",
   "scripts": {
     "test": "node --test",
     "stamp": "node tools/stamp.js"
