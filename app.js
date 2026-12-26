@@ -1,4 +1,4 @@
-/* Hitori: the page. The rules and the solver live in solver.js; play.js has the moves, hints, Auto and saving. */
+/* Hitori: the page. The rules and the solver live in solver.js; Playset.puzzle has the moves, hints, Auto and saving. */
 (() => {
   "use strict";
   const S = window.HitoriSolver;
@@ -79,8 +79,8 @@
 
   const focus = (i) => { if (boardEl.contains(document.activeElement)) squares[i].focus(); };
 
-  const page = window.PuzzlePage({
-    key: "hitori",
+  const page = Playset.puzzle({
+    storageKey: "hitori",
     most: KEPT,
     things: "squares",
     none: "No shading fits this board.",
